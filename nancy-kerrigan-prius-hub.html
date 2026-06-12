@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nancy Kerrigan Prius</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E1A1C">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- iOS home screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NKP Hub">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0E1A1C; --panel:#14262A; --panel-2:#0B1518; --line:#1E3438;
+    --ink:#E2EEEC; --dim:#8AA6A8; --faint:#5C7779;
+    --good:#56C9A6; --watch:#E8B45A; --alert:#E87E6B; --cyan:#5FD0E0;
+    --archive:#7E9597; --archive-bg:#101A1C;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:radial-gradient(120% 80% at 50% -10%, #16302F 0%, var(--bg) 55%) fixed,var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:24px 16px 60px;padding-bottom:calc(60px + env(safe-area-inset-bottom));padding-top:calc(24px + env(safe-area-inset-top));max-width:860px;margin:0 auto;-webkit-font-smoothing:antialiased}
+
+  /* PWA install banner */
+  #installBanner{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:14px 18px calc(14px + env(safe-area-inset-bottom));z-index:100;align-items:center;gap:12px}
+  #installBanner.visible{display:flex}
+  .install-text{flex:1;font-size:13px;color:var(--dim)}
+  .install-text b{color:var(--ink);display:block;margin-bottom:2px}
+  .install-btns{display:flex;gap:8px;flex:none}
+  .ibtn{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:7px;cursor:pointer;border:1px solid var(--line)}
+  .ibtn.primary{background:var(--cyan);color:var(--bg);border-color:var(--cyan);font-weight:700}
+  .ibtn.dismiss{background:transparent;color:var(--faint)}
+  .topline{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--watch);box-shadow:0 0 9px var(--watch);flex:none}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+  h1{font-size:clamp(27px,7vw,40px);font-weight:800;letter-spacing:-.018em;line-height:1.02;margin:0 0 9px}
+  .spec{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);line-height:1.5}
+  .rule{height:1px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:.5;margin:17px 0 18px}
+  .stack{display:flex;flex-direction:column;gap:13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 17px}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px}
+  .card-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+  .reset{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);background:none;border:none;cursor:pointer;padding:0}
+  .reset:hover{color:var(--dim)}
+  .inst{display:flex;flex-direction:column;gap:18px}
+  .odo-wrap{display:flex;flex-direction:column;gap:4px}
+  .edit-hint{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.16em;text-transform:uppercase}
+  .odo-line{display:flex;align-items:baseline}
+  .odo-input{font-family:var(--mono);font-size:clamp(32px,9vw,48px);font-weight:600;letter-spacing:.03em;color:var(--cyan);background:transparent;border:none;border-bottom:1px dashed var(--line);width:5.4ch;padding:0 0 3px;outline:none}
+  .odo-input:focus{border-bottom-color:var(--cyan)}
+  .odo-unit{font-family:var(--mono);font-size:14px;color:var(--dim);margin-left:7px;letter-spacing:.1em}
+  .odo-meta{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+  .oil-block{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+  .ring-wrap{position:relative;width:132px;height:132px;flex:none}
+  .ring-wrap svg{display:block}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ring-num{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1}
+  .ring-lbl{font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-top:5px}
+  .oil-detail{flex:1;min-width:170px;display:flex;flex-direction:column;gap:10px}
+  .oil-title{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .oil-line{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .oil-line b{color:var(--ink);font-weight:600}
+  .btn{align-self:flex-start;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:transparent;border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer;margin-top:2px}
+  .btn:hover{border-color:var(--cyan)}
+  .clock-row{display:flex;align-items:center;gap:10px;padding-top:15px;border-top:1px solid var(--line)}
+  .sys-list{display:flex;flex-direction:column;gap:0}
+  .sys{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .sys:last-child{border-bottom:0}
+  .led{width:8px;height:8px;border-radius:50%;flex:none}
+  .led.good{background:var(--good);box-shadow:0 0 7px var(--good)}
+  .led.watch{background:var(--watch);box-shadow:0 0 7px var(--watch)}
+  .led.alert{background:var(--alert);box-shadow:0 0 7px var(--alert)}
+  .led.cyan{background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+  .led.faint{background:var(--faint)}
+  .sys-name{font-size:13.5px;font-weight:600;flex:none;min-width:90px}
+  .sys-val{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:auto;text-align:right}
+  .item{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .item:last-child{border-bottom:0}
+  .item input[type=checkbox]{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:1.5px solid var(--faint);border-radius:5px;cursor:pointer;flex:none;margin-top:1px;position:relative}
+  .item input[type=checkbox]:checked{border-color:var(--good);background:var(--good)}
+  .item input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .item-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border-radius:5px;height:fit-content;flex:none;margin-top:1px;border:1px solid currentColor}
+  .tag-watch{color:var(--watch)} .tag-todo{color:var(--cyan)} .tag-key{color:var(--good)}
+  .item-body .it-title{font-size:14px;font-weight:600}
+  .item-body .it-detail{font-size:13px;color:var(--dim);margin-top:2px}
+  .item.done .it-title{text-decoration:line-through;color:var(--faint)}
+  .item.done .it-detail{color:var(--faint)} .item.done .item-tag{opacity:.4}
+  .notes-area{width:100%;min-height:88px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px 13px;color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.55;resize:vertical;outline:none}
+  .notes-area:focus{border-color:var(--cyan)}
+  .notes-area::placeholder{color:var(--faint)}
+  .section-label{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--faint);margin:30px 2px 12px;display:flex;align-items:center;gap:10px}
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .mlabel{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--cyan)}
+  .msub{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim);font-style:italic;margin:3px 0 13px}
+  .mgroup{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+  .mgroup.first{margin-top:2px;padding-top:2px;border-top:0}
+  .mrow{display:flex;justify-content:space-between;gap:14px;padding:11px 0 12px;border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .m-left{flex:1;min-width:0}
+  .m-item{font-weight:600;font-size:13.5px}
+  .m-note{font-size:12px;color:var(--dim);margin-top:5px;padding-left:11px;border-left:2px solid var(--line);line-height:1.4}
+  .m-right{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:96px}
+  .m-due{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.04em}
+  .m-badge{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+  .b-good{color:var(--good)} .b-watch{color:var(--watch)} .b-cyan{color:var(--cyan)} .b-alert{color:var(--alert)}
+  .mlegend{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap;padding-top:15px;margin-top:4px;border-top:1px solid var(--line)}
+  .mlegend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+  details.drawer{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
+  details.drawer>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;user-select:none}
+  details.drawer>summary::-webkit-details-marker{display:none}
+  .chev{font-family:var(--mono);color:var(--cyan);font-size:13px;transition:transform .25s ease;flex:none}
+  details[open]>summary .chev{transform:rotate(90deg)}
+  .sum-sub{font-family:var(--mono);font-size:11px;color:var(--faint);margin-left:auto;letter-spacing:.04em}
+  .drawer-body{padding:2px 16px 16px;border-top:1px solid var(--line)}
+  .kv{display:grid;grid-template-columns:128px 1fr;gap:6px 14px;font-size:13.5px;padding-top:13px}
+  .kv dt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding-top:2px}
+  .kv dd{color:var(--ink);font-family:var(--mono);font-size:12.5px;word-break:break-word}
+  .kv dd.note{font-family:var(--sans);font-size:13px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:left;padding:0 10px 7px 0;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+  td.mono{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  tr.recent td{color:var(--ink)} tr.recent td.mono{color:var(--cyan)}
+  .log{list-style:none;padding-top:13px;display:flex;flex-direction:column;gap:13px}
+  .log li{display:flex;gap:10px}
+  .log .ld{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px}
+  .conf-verified .ld{background:var(--good)} .conf-inferred .ld{background:var(--cyan)} .conf-soft .ld{background:var(--watch)} .conf-open .ld{background:var(--alert)}
+  .dwrap{flex:1}
+  .lead{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+  .lead b{font-weight:600;font-size:13.5px}
+  .src{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .detail{color:var(--dim);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .rawnotes{list-style:none;padding-top:13px;display:flex;flex-direction:column;gap:11px}
+  .rawnotes li{font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.55;padding-left:12px;border-left:2px solid var(--line)}
+  .rawnotes b{color:var(--ink);font-weight:600}
+  .contacts{display:flex;flex-direction:column;gap:11px;padding-top:13px}
+  .contact{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .contact .who{font-size:14px;font-weight:600}
+  .contact .who small{display:block;font-weight:400;color:var(--dim);font-size:12px;font-family:var(--sans)}
+  .contact .num{font-family:var(--mono);font-size:13px;color:var(--cyan);white-space:nowrap}
+  .archive-wrap details.drawer{background:var(--archive-bg);border-color:#1A2A2C;border-style:dashed}
+  .archive-wrap summary{color:var(--archive)}
+  .dead{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--alert);border:1px solid var(--alert);border-radius:5px;padding:2px 7px}
+  footer{margin-top:34px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em;line-height:1.8}
+  footer b{color:var(--dim);font-weight:600}
+  a{color:var(--cyan)}
+  @media (max-width:560px){.kv{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+  <header>
+    <div class="topline"><span class="dot"></span><span class="eyebrow">Maintenance Hub</span></div>
+    <h1>Nancy Kerrigan Prius</h1>
+    <div class="spec">2006 Toyota Prius (2nd Generation) · Silver Pine Mica · Nashville, TN</div>
+  </header>
+  <div class="rule"></div>
+  <main class="stack">
+    <section class="card">
+      <div class="card-head"><span class="card-label">Odometer &amp; oil</span><button class="reset" id="resetBtn">↺ reset</button></div>
+      <div class="inst">
+        <div class="odo-wrap">
+          <span class="edit-hint">Odometer · tap to edit</span>
+          <div class="odo-line"><input id="odoInput" class="odo-input" type="text" inputmode="numeric" aria-label="odometer"><span class="odo-unit">mi</span></div>
+          <span class="odo-meta" id="odoMeta"></span>
+        </div>
+        <div class="oil-block">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 132 132" width="132" height="132">
+              <circle cx="66" cy="66" r="56" fill="none" stroke="var(--panel-2)" stroke-width="11"/>
+              <circle id="ring" cx="66" cy="66" r="56" fill="none" stroke="var(--good)" stroke-width="11" stroke-linecap="round" transform="rotate(-90 66 66)"/>
+            </svg>
+            <div class="ring-center"><div class="ring-num" id="ringNum">—</div><div class="ring-lbl">mi to go</div></div>
+          </div>
+          <div class="oil-detail">
+            <div class="oil-title">Engine oil</div>
+            <div class="oil-line" id="oilNext"></div>
+            <div class="oil-line">Interval <b>5,000 mi</b> · synthetic 5W-30</div>
+            <button class="btn" id="logOil">✓ Log oil change</button>
+          </div>
+        </div>
+        <div class="clock-row"><span class="led" id="clockLed"></span><span class="sys-name">6-month check</span><span class="sys-val" id="clockVal"></span></div>
+      </div>
+    </section>
+    <section>
+      <div class="mlabel">Maintenance</div>
+      <div class="msub">(Kashrut)</div>
+      <div class="card">
+        <div id="schedule"></div>
+        <div class="mlegend">
+          <span><i style="background:var(--good)"></i>runway</span>
+          <span><i style="background:var(--cyan)"></i>recurring / scheduled</span>
+          <span><i style="background:var(--watch)"></i>verify w/ specialist</span>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><span class="card-label">Open items · tap to check off</span></div>
+      <div id="openItems"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><span class="card-label">Systems</span></div>
+      <div class="sys-list" id="systems"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><span class="card-label">My notes</span></div>
+      <textarea id="notes" class="notes-area" placeholder="Your scratchpad — saves as you type."></textarea>
+    </section>
+  </main>
+  <div class="section-label">Mainframe</div>
+  <details class="drawer"><summary><span class="chev">›</span> Specs &amp; identifiers <span class="sum-sub">VIN · engine · parts</span></summary>
+    <div class="drawer-body"><dl class="kv">
+      <dt>VIN</dt><dd>JTDKB20U163166763</dd>
+      <dt>Built</dt><dd>March 2006 · made in Japan</dd>
+      <dt>Engine</dt><dd>1NZ-FXE 1.5L I4 · HEV · no accessory belt (electric AC &amp; steering)</dd>
+      <dt>Paint</dt><dd>Silver Pine Mica <span style="color:var(--faint)">· reg "G" · door-jamb code TBC</span></dd>
+      <dt>Oil</dt><dd>5W-30 full-syn high-mileage (Mobil 1 HM / Valvoline MaxLife) · ~3.9 qt · 5k interval</dd>
+      <dt>12V battery</dt><dd>AGM S46B24R / Group 51R · rear cargo · replaced 6/2026</dd>
+      <dt>Tires</dt><dd>185/65R15 · Fortune Perfectus · 32 psi · road-hazard warranty ~60k mi</dd>
+      <dt>Brake parts</dt><dd>44500-47141 actuator/modulator · 47200-47020 booster pump (Gen-2 #s via ISS)</dd>
+      <dt>O2 sensor</dt><dd>Denso 234-4623 / Toyota 89465-47070 — downstream B1S2</dd>
+      <dt>Cabin filter</dt><dd>MicroGard 3962</dd>
+      <dt>Coolant</dt><dd>Toyota SLLC (pink) — engine &amp; inverter loops</dd>
+      <dt>Mission</dt><dd>300,000 mi — maintained like kashrut</dd>
+    </dl></div>
+  </details>
+  <details class="drawer"><summary><span class="chev">›</span> Maintenance &amp; service history <span class="sum-sub">log</span></summary>
+    <div class="drawer-body"><table><thead><tr><th>Date</th><th>Mileage</th><th>Service</th><th>Notes</th></tr></thead><tbody id="histBody"></tbody></table>
+    <p class="detail" id="histNote" style="margin-top:13px"></p></div>
+  </details>
+  <details class="drawer"><summary><span class="chev">›</span> Purchase, insurance &amp; money <span class="sum-sub">paperwork</span></summary>
+    <div class="drawer-body"><dl class="kv">
+      <dt>Purchased</dt><dd>$3,900 · 06/08/26 · from Ethan Xiao (down from $4,600)</dd>
+      <dt>Title</dt><dd>Clean · titled 06/10/26, Davidson County</dd>
+      <dt>Insurance</dt><dd>Progressive · 970744854 · $433.68 paid in full · high liability</dd>
+      <dt>Mailing</dt><dd>605 Fatherland St, Nashville TN 37206</dd>
+      <dt>Spent so far</dt><dd class="note">$0 in repairs as of the brake-light day — declined ISS's $3,531 and the dealer's both-parts route. Expecting a few hundred at the Jewish Auto Mechanic (P0011 look + O2).</dd>
+      <dt>Total basis</dt><dd class="note">$3,900 + whatever the brake question becomes. Budgeted for one bomb; timing ≠ economics. A second major failure right away = revisit the beater thesis.</dd>
+      <dt>Michigan</dt><dd class="note">Driving the Prius is OFF. Renting for the Jun 17 trip. The car earns the trip later (see Doctrine notes).</dd>
+    </dl></div>
+  </details>
+  <details class="drawer"><summary><span class="chev">›</span> Diagnostics log <span class="sum-sub">findings + source</span></summary>
+    <div class="drawer-body"><ul class="log" id="diag"></ul>
+      <div class="mlegend"><span><i style="background:var(--good)"></i>verified</span><span><i style="background:var(--cyan)"></i>inferred</span><span><i style="background:var(--watch)"></i>soft</span><span><i style="background:var(--alert)"></i>open</span></div>
+    </div>
+  </details>
+  <details class="drawer"><summary><span class="chev">›</span> Contacts <span class="sum-sub">people</span></summary>
+    <div class="drawer-body"><div class="contacts">
+      <div class="contact"><div class="who">Jay <small>Mobile mechanic · 142 Bill Stewart Blvd, La Vergne · heard the whirr, did front brakes</small></div><div class="num">(615) 715-0840</div></div>
+      <div class="contact"><div class="who">David Blanks <small>The Jewish Auto Mechanic · TGC Auto (backyard, Nashville) · scan, P0011, O2</small></div><div class="num">—</div></div>
+      <div class="contact"><div class="who">Import Specialty Service <small>Correct part #s + $3,531 both-parts estimate (declined)</small></div><div class="num">(615) 834-6464</div></div>
+      <div class="contact"><div class="who">Ethan Xiao <small>Sold you the Nancy Kerrigan Prius</small></div><div class="num">(614) 973-1282</div></div>
+      <div class="contact"><div class="who">Owner <small>Jordan Siden · 605 Fatherland St, Nashville TN 37206</small></div><div class="num">(734) 660-8153</div></div>
+    </div></div>
+  </details>
+  <details class="drawer"><summary><span class="chev">›</span> Hub doctrine &amp; notes <span class="sum-sub">raw · for Claude</span></summary>
+    <div class="drawer-body"><ul class="rawnotes" id="notesList"></ul></div>
+  </details>
+  <div class="section-label">Archive · 2010 Prius</div>
+  <div class="archive-wrap"><details class="drawer"><summary><span class="chev">›</span> 2010 Prius (Gen 3) <span class="sum-sub">dead · for sale</span></summary>
+    <div class="drawer-body"><p style="margin:13px 0 4px"><span class="dead">DO NOT DRIVE</span></p><dl class="kv">
+      <dt>Identity</dt><dd>2010 Prius Gen 3 "Four" (solar, leather, nav) · white</dd>
+      <dt>VIN</dt><dd>JTDKN3DU1A1175152</dd>
+      <dt>Mileage</dt><dd>~198,000 · clean title</dd>
+      <dt>Engine</dt><dd>Dead — blown head gasket, low compression, overheating</dd>
+      <dt>HV battery</dt><dd>Failing — P0AA6 · INF 612</dd>
+      <dt>Note</dt><dd class="note">Gen 3 — NOT a parts donor for the Gen-2 (brake actuator etc. don't interchange). Keep whole for sale; David has first dibs.</dd>
+      <dt>Value</dt><dd class="note">Junk floor $1,115 · project ~$1,300–1,800 · FB anchor ~$2,200</dd>
+    </dl></div>
+  </details></div>
+  <!-- PWA install banner (shown on Android/Chrome; iOS uses manual Share → Add to Home Screen) -->
+  <div id="installBanner">
+    <div class="install-text">
+      <b>Add to Home Screen</b>
+      Install for offline access &amp; a real app icon
+    </div>
+    <div class="install-btns">
+      <button class="ibtn dismiss" id="installDismiss">Not now</button>
+      <button class="ibtn primary" id="installBtn">Install</button>
+    </div>
+  </div>
+
+  <footer>
+    <div><b>Nancy Kerrigan Prius</b></div>
+    <div>Maintained by Claude — a data log. Feed me updates and I'll keep it true.</div>
+    <div id="stamp"></div>
+  </footer>
+<script>
+const DEFAULTS={odometer:193351,odometerDate:"2026-06-08",lastOilMi:193078,lastOilDate:"2026-02-15",oilIntervalMi:5000,openChecks:{},notes:""};
+let state=JSON.parse(JSON.stringify(DEFAULTS));
+const DATA={
+  systems:[
+    {name:"HV batt",val:"82%",state:"good"},
+    {name:"12V",val:"new AGM",state:"good"},
+    {name:"Brakes",val:"feel normal · pump in question",state:"watch"},
+    {name:"Tires",val:"new · 32 psi",state:"good"},
+    {name:"Engine",val:"1NZ-FXE · P0011 found",state:"watch"},
+    {name:"A/C",val:"normal (was warm during fault)",state:"good"},
+    {name:"CEL",val:"P0011 + P0136",state:"watch"},
+    {name:"TPMS",val:"light on · skipped",state:"watch"}
+  ],
+  openItems:[
+    {id:"lights",tag:"key",title:"Resolve the warning-light event",detail:"Brake/VSC were transient and gone — but the car's barely been driven since. If the cluster returns on a real drive, take it to Mechanic Spot for diagnostic ONLY: full all-systems scan to catch the live brake C-codes."},
+    {id:"p0011",tag:"key",title:"P0011 — watch for return",detail:"Intake cam timing over-advanced. Often a gummy VVT/oil-control valve; usually a cheap clean-or-swap. Fresh oil's in it. If it comes back, that's the engine item to chase."},
+    {id:"specialist",tag:"key",title:"Find + lock in the top Prius specialist",detail:"Reddit / PriusChat, not a backyard guy — every 6 months. The verify-list unknowns wait for them."},
+    {id:"o2",tag:"todo",title:"O2 sensor (P0136)",detail:"Being done at the Jewish Auto Mechanic. Cosmetic — clears P0136, NOT P0011."},
+    {id:"strut",tag:"todo",title:"Strut mount rattle",detail:"Separate from the whirr. Jay: leave till it knocks; affects alignment. David Blanks' wheelhouse — get his read + quote while it's there."}
+  ],
+  history:[
+    {date:"6/2026",mileage:"193,351",service:"Scan + O2 sensor",notes:"the Jewish Auto Mechanic · found P0011, replaced O2, cleared codes",recent:true},
+    {date:"6/2026",mileage:"193,351",service:"Cabin air filter",notes:"you · MicroGard 3962",recent:true},
+    {date:"6/2026",mileage:"~193,300",service:"Front brakes",notes:"Jay · pads/rotors/hardware ~$450"},
+    {date:"2/2026",mileage:"193,078",service:"Oil + filter",notes:"prior owner — oil tracker counts from here"},
+    {date:"4/2025",mileage:"188,342",service:"Oil + filter",notes:""},
+    {date:"4/2024",mileage:"183,958",service:"Oil + filter",notes:""},
+    {date:"2/2023",mileage:"176,321",service:"Oil + filter",notes:""},
+    {date:"5/2022",mileage:"170,002",service:"Oil + filter · HV battery",notes:"HV work logged — nature unspecified"},
+    {date:"12/2020",mileage:"163,877",service:"Oil + filter",notes:""},
+    {date:"8/2019",mileage:"158,324",service:"Oil + filter",notes:""}
+  ],
+  histNote:"Prior-owner oil changes ran ~5-6k like clockwork (paper from Ethan - flimsy provenance, but consistent). Your entries start 6/2026.",
+  schedule:{
+    rhythm:[
+      {item:"Oil + filter + rotation",note:"5W-30 synthetic · includes the multipoint inspection",dueMi:198078,due:"198,078 mi"},
+      {item:"Tire pressure",note:"TPMS is dead - check it yourself with a gauge",badge:{t:"32 psi",c:"cyan"},due:"monthly"}
+    ],
+    clock:[
+      {item:"Cabin air filter",note:"MicroGard 3962 · done 6/2026",dueY:2028,dueM:6,due:"Jun 2028"},
+      {item:"12V battery",note:"AGM Group 51R · replaced 6/2026",dueY:2031,dueM:6,due:"~2031"},
+      {item:"Wiper blades",note:"swap when they streak",badge:{t:"~yearly",c:"cyan"},due:"~12 mo"},
+      {item:"Brakes — pads / rotors",note:"fronts done 6/2026 · rears the next to watch",badge:{t:"inspect",c:"cyan"},due:"each service"}
+    ],
+    verify:[
+      {item:"Engine air filter",note:"last change unknown",due:"every ~30k mi"},
+      {item:"Brake fluid",note:"flush it during any brake-pump work; otherwise ~3 yr / 30k",due:"~3 yr / 30k"},
+      {item:"Engine coolant (pink SLLC)",note:"first ~100k then 50k - you're past that",due:"100k → 50k"},
+      {item:"Inverter coolant",note:"separate loop, drains at the transaxle - the one shops forget",due:"100k → 50k"},
+      {item:"Transaxle fluid (ATF WS)",note:"specialists do it ~100k; worth a drain-and-fill",due:"~100k mi"},
+      {item:"Spark plugs (iridium)",note:"120k item - if not done since, you're due",due:"~120k mi"}
+    ],
+    habit:[
+      {item:"Clean the HV battery vent",note:"intake behind the rear seat - keeps the pack cool; how the taxis hit 300k+"},
+      {item:"Drive it regularly",note:"don't let it sit - keeps the hybrid pack conditioned"},
+      {item:"Fill gas slowly",note:"Gen-2 fuel bladder - stop at the first click, don't top off"}
+    ]
+  },
+  diagnostics:[
+    {text:"P0011 — intake cam timing over-advanced (Bank 1)",source:"scan · the JAM",conf:"verified",detail:"Found and cleared on the brake-light day. Common cause: gummy VVT / oil-control valve, often oil-related - usually a cheap clean-or-swap, not catastrophic. Watch whether it returns now that fresh oil's in it."},
+    {text:"Warning-light event — VSC + Brake System + red triangle",source:"observed",conf:"verified",detail:"All lit together driving away from Jay. NO ABS light, ever. No change in brake feel. On the next restart VSC + Brake System were gone and haven't returned - BUT only brief parking-lot moves since, not a real drive. Triangle + CEL + TPMS persisted (triangle most plausibly held by the active engine codes)."},
+    {text:"Brake-ECU C-codes — NOT captured",source:"—",conf:"open",detail:"Engine codes were cleared at the scan; the brake module may never have been read. This is the missing piece. Capture it LIVE if the cluster returns (Mechanic Spot, diagnostic only)."},
+    {text:"Whirr / ringing — at the brake actuator/booster pump",source:"Jay vs the JAM",conf:"inferred",detail:"Both locate the sound at the pump. Jay: 'that sound is from that part' (flagged concern). The JAM: normal actuator operation, nothing wrong. Disputed. Behavior (one transient, normal pedal, no recurrence) leans normal - not confirmed."},
+    {text:"A/C — warm during fault, normal since",source:"observed",conf:"verified",detail:"Blew hot during the faulted minutes; stone-cold for a full hour once the transient cleared. Likely a symptom of the brief fault state, not its own problem. Resolved."},
+    {text:"Brake parts (correct Gen-2 numbers)",source:"Import Specialty Svc",conf:"verified",detail:"44500-47141 actuator/modulator · 47200-47020 booster pump. The earlier 47070-47090 was a newer-model number - withdrawn. ISS recommends both as a pair (~$3,531, their own 'scan to verify' caveat) - declined / on hold."},
+    {text:"Strut mount — separate rattle",source:"Jay",conf:"inferred",detail:"Not the whirr. Jay: fine to leave until it knocks; can affect alignment. Suspension = David Blanks' wheelhouse."},
+    {text:"Front brakes replaced",source:"done · Jay",conf:"verified",detail:"Pads, rotors, hardware. ~$450."},
+    {text:"12V battery replaced (new AGM)",source:"done",conf:"verified",detail:"Ethan only charged the original."},
+    {text:"Oil — basically new",source:"owner log",conf:"verified",detail:"Prior owner changed it at 193,078 (Feb 2026), ~270 mi before purchase. Don't change now - switch to synthetic 5W-30 at the next interval (~198k)."},
+    {text:"HV battery — 82%",source:"Jay · scan",conf:"verified",detail:"Cell-difference estimate. A real reading, not a guarantee."},
+    {text:"Coolant pumps — not verified",source:"Jay · phone glance",conf:"soft",detail:"Inverter coolant pump (behind driver's headlight) is a known Gen-2 weak point - worth a real check by the specialist."},
+    {text:"Head gasket — no known Gen-2 weakness",source:"model reputation",conf:"soft",detail:"Engine family's reputation, not a measurement of this car."},
+    {text:"Title &amp; history — clean",source:"NMVTIS",conf:"verified",detail:"No accidents/salvage/theft/liens/odometer flags. 3 TN owners."}
+  ],
+  notes:[
+    "<b>Mission:</b> 300,000 mi, maintained like kashrut. Keep Jordan vigilant; keep the car alive cheaply.",
+    "<b>Trip-readiness bar:</b> the car earns a long trip when ALL are true - (1) a few hundred local miles with zero warning lights, a real shakedown; (2) the light event understood not just cleared; (3) P0011 resolved or not recurring; (4) the ringing settled; (5) ideally the specialist has checked coolants/transaxle. Until then: rent. Michigan Jun 17 = rental.",
+    "<b>Brake-light day:</b> drove from Jay → VSC + Brake System + red triangle, no ABS. Transient pair cleared on restart, hasn't returned (but barely driven). Persistent triangle = engine codes. The JAM scanned, found P0011 + P0136, cleared them, called the whirr normal. Jay had flagged the whirr as the booster pump. Brake C-codes never captured.",
+    "<b>No vibes:</b> source + confidence on every finding. Brake C-codes = the open hole. Don't declare the pump failed without them.",
+    "<b>Oil:</b> 5W-30 full-syn high-mileage, interval HELD at 5k. Current oil basically new (~270 mi).",
+    "<b>Money:</b> declined ISS $3,531 both-parts; didn't get stampeded. One bomb budgeted ≠ unlimited repairs.",
+    "<b>2010 is a Gen 3</b> - not a parts donor for this Gen-2. Keep whole for sale; David has dibs. Don't conflate the two cars.",
+    "<b>Voice:</b> dry as a bone. No ice-skating jokes. Car = 'Nancy Kerrigan Prius'; David = 'the Jewish Auto Mechanic'."
+  ]
+};
+const $=function(id){return document.getElementById(id);};
+const fmt=function(n){return n.toLocaleString("en-US");};
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function fmtDate(iso){return new Date(iso+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+function addMonths(iso,n){var d=new Date(iso+"T00:00:00");d.setMonth(d.getMonth()+n);return d;}
+function fmtMY(d){return d.toLocaleDateString("en-US",{month:"short",year:"numeric"});}
+function monthsUntil(d){var n=new Date();return (d.getFullYear()-n.getFullYear())*12+(d.getMonth()-n.getMonth());}
+var KEY="nkp-hub-v3";
+function persistObj(){return {odometer:state.odometer,odometerDate:state.odometerDate,lastOilMi:state.lastOilMi,lastOilDate:state.lastOilDate,openChecks:state.openChecks,notes:state.notes};}
+async function loadState(){try{if(window.storage){var r=await window.storage.get(KEY);if(r&&r.value){var s=JSON.parse(r.value);Object.assign(state,s);if(!state.openChecks)state.openChecks={};}}}catch(e){}}
+async function saveState(){try{if(window.storage)await window.storage.set(KEY,JSON.stringify(persistObj()));}catch(e){}}
+function badgeFor(it,group){
+  if(group==="verify")return {t:"verify",c:"b-watch"};
+  if(it.dueMi!=null){var r=it.dueMi-state.odometer;var c=r<0?"b-alert":(r>2500?"b-good":"b-watch");return {t:(r<0?"overdue":fmt(r)+" mi"),c:c};}
+  if(it.dueY!=null){var d=new Date();var m=(it.dueY-d.getFullYear())*12+(it.dueM-1-d.getMonth());var cc=m<0?"b-alert":(m>12?"b-good":"b-watch");var t=m<0?"overdue":(m>=36?"~"+Math.round(m/12)+" yr":m+" mo");return {t:t,c:cc};}
+  if(it.badge)return {t:it.badge.t,c:"b-"+it.badge.c};
+  return null;
+}
+function renderGroup(label,items,group,first){
+  var rows=items.map(function(it){
+    if(group==="habit")return '<div class="mrow"><div class="m-left"><div class="m-item">'+it.item+'</div><div class="m-note">'+it.note+'</div></div></div>';
+    var b=badgeFor(it,group);
+    var right='<div class="m-right"><div class="m-due">'+(it.due||"")+'</div>'+(b?'<div class="m-badge '+b.c+'">'+b.t+'</div>':"")+'</div>';
+    return '<div class="mrow"><div class="m-left"><div class="m-item">'+it.item+'</div><div class="m-note">'+it.note+'</div></div>'+right+'</div>';
+  }).join("");
+  return '<div class="mgroup'+(first?" first":"")+'">'+label+'</div>'+rows;
+}
+function paintSchedule(){
+  $("schedule").innerHTML=renderGroup("On a rhythm",DATA.schedule.rhythm,"rhythm",true)+renderGroup("On the clock",DATA.schedule.clock,"clock")+renderGroup("Verify with your specialist",DATA.schedule.verify,"verify")+renderGroup("Longevity habits",DATA.schedule.habit,"habit");
+}
+function paintOpenItems(){
+  var map={watch:["tag-watch","watch"],todo:["tag-todo","to do"],key:["tag-key","priority"]};
+  $("openItems").innerHTML=DATA.openItems.map(function(it){
+    var m=map[it.tag]||map.todo;var done=!!state.openChecks[it.id];
+    return '<label class="item'+(done?" done":"")+'"><input type="checkbox" data-id="'+it.id+'"'+(done?" checked":"")+'><span class="item-tag '+m[0]+'">'+m[1]+'</span><div class="item-body"><div class="it-title">'+it.title+'</div><div class="it-detail">'+it.detail+'</div></div></label>';
+  }).join("");
+}
+function render(){
+  var remaining=state.lastOilMi+state.oilIntervalMi-state.odometer;
+  var nextOilMi=state.lastOilMi+state.oilIntervalMi;
+  var remFrac=Math.max(0,Math.min(1,remaining/state.oilIntervalMi));
+  $("odoInput").value=fmt(state.odometer);
+  $("odoMeta").textContent="as of "+fmtDate(state.odometerDate);
+  var C=2*Math.PI*56;
+  var ring=$("ring");ring.setAttribute("stroke-dasharray",C.toFixed(1));ring.setAttribute("stroke-dashoffset",(C*(1-remFrac)).toFixed(1));
+  var col=remaining<0?"var(--alert)":(remFrac>0.4?"var(--good)":(remFrac>0.15?"var(--watch)":"var(--alert)"));
+  ring.setAttribute("stroke",col);
+  $("ringNum").textContent=fmt(remaining);$("ringNum").style.color=col;
+  $("oilNext").innerHTML="Next change at <b>"+fmt(nextOilMi)+" mi</b>";
+  var six=addMonths(state.lastOilDate,6);var mo=monthsUntil(six);
+  $("clockLed").className="led "+(mo<0?"alert":(mo<=1?"watch":"good"));
+  $("clockVal").textContent=fmtMY(six)+(mo<0?" · overdue":" · in "+mo+" mo");
+  paintSchedule();paintOpenItems();
+}
+function renderStatic(){
+  $("systems").innerHTML=DATA.systems.map(function(s){return '<div class="sys"><span class="led '+s.state+'"></span><span class="sys-name">'+s.name+'</span><span class="sys-val">'+s.val+'</span></div>';}).join("");
+  $("histBody").innerHTML=DATA.history.map(function(h){return '<tr class="'+(h.recent?"recent":"")+'"><td class="mono">'+h.date+'</td><td class="mono">'+h.mileage+'</td><td>'+h.service+'</td><td style="color:var(--dim);font-size:12px">'+(h.notes||"")+'</td></tr>';}).join("");
+  $("histNote").textContent=DATA.histNote;
+  $("diag").innerHTML=DATA.diagnostics.map(function(d){return '<li class="conf-'+d.conf+'"><span class="ld"></span><div class="dwrap"><div class="lead"><b>'+d.text+'</b><span class="src">'+d.source+'</span></div><div class="detail">'+d.detail+'</div></div></li>';}).join("");
+  $("notesList").innerHTML=DATA.notes.map(function(n){return '<li>'+n+'</li>';}).join("");
+  $("stamp").textContent="Snapshot · "+new Date().toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"});
+}
+function wire(){
+  var odo=$("odoInput");
+  odo.addEventListener("change",function(){var v=parseInt(odo.value.replace(/[^0-9]/g,""),10);if(!isNaN(v)&&v>0){state.odometer=v;state.odometerDate=todayISO();saveState();}render();});
+  $("logOil").addEventListener("click",function(){state.lastOilMi=state.odometer;state.lastOilDate=todayISO();saveState();render();});
+  $("openItems").addEventListener("change",function(e){if(e.target&&e.target.matches("input[type=checkbox]")){var id=e.target.getAttribute("data-id");state.openChecks[id]=e.target.checked;saveState();paintOpenItems();}});
+  var nt=$("notes");nt.addEventListener("input",function(){state.notes=nt.value;saveState();});
+  $("resetBtn").addEventListener("click",async function(){if(!confirm("Reset hub to baked defaults? Your odometer, notes and check-offs clear."))return;state=JSON.parse(JSON.stringify(DEFAULTS));try{if(window.storage)await window.storage.delete(KEY);}catch(e){}nt.value="";render();});
+}
+(async function init(){renderStatic();await loadState();$("notes").value=state.notes||"";render();wire();})();
+
+// ── PWA ──────────────────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+// Android/Chrome install prompt
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredInstall=e;
+  document.getElementById('installBanner').classList.add('visible');
+});
+document.getElementById('installBtn').addEventListener('click',function(){
+  if(!deferredInstall)return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function(){
+    deferredInstall=null;
+    document.getElementById('installBanner').classList.remove('visible');
+  });
+});
+document.getElementById('installDismiss').addEventListener('click',function(){
+  document.getElementById('installBanner').classList.remove('visible');
+});
+window.addEventListener('appinstalled',function(){
+  document.getElementById('installBanner').classList.remove('visible');
+});
+</script>
+</body>
+</html>
